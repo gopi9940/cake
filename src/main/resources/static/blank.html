@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let's bake a cake | Sachin Place</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--page:#dddcd9;--text:#55555e;--soft:#a3a3aa;--acc:#c76a00;--S:min(92vh,150vw)}
+@supports (height:100svh){:root{--S:min(92svh,150vw)}}
+html{background:var(--page);transition:background .5s;scroll-behavior:smooth}
+body{background:var(--page);transition:background .5s;color:var(--text);font-family:'Montserrat',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#build{height:500vh;position:relative}
+.view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--page);transition:background .5s}
+nav{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px 5vw;font-size:12px;z-index:6}
+nav div{display:flex;gap:26px;flex-wrap:wrap}
+nav div:last-child{justify-content:flex-end}
+nav a,nav button{all:unset;cursor:pointer;color:inherit;opacity:.6;transition:opacity .25s}
+nav a:hover,nav button:hover{opacity:1}
+nav [aria-current=true]{opacity:1;font-weight:600}
+.logo{font:300 22px 'Oswald',sans-serif;letter-spacing:.16em;text-align:center}
+hgroup{position:absolute;top:12vh;left:0;right:0;text-align:center;z-index:4;padding:0 6vw;pointer-events:none}
+h1{font:300 clamp(38px,6.6vw,96px)/1.05 'Oswald',sans-serif;letter-spacing:.01em}
+.sub{margin-top:12px;font-size:clamp(12px,1.2vw,16px);color:var(--soft)}
+.steps{position:absolute;left:5vw;top:52%;translate:0 -50%;z-index:4;display:grid;gap:16px;font:300 18px 'Oswald',sans-serif}
+.steps span{opacity:.3;transform-origin:left center;transition:opacity .6s,transform .6s,color .6s}
+.rail{position:absolute;right:2.4vw;top:30%;height:40%;width:2px;background:#0001;border-radius:2px;z-index:4;overflow:hidden}
+.rail i{display:block;width:100%;height:100%;background:var(--text);opacity:.55;transform-origin:top;transform:scaleY(0);will-change:transform}
+.stage{position:absolute;left:50%;width:var(--S);height:var(--S);bottom:calc(var(--S) * -.2 + 3vh);margin-left:calc(var(--S) / -2);z-index:2;transform-origin:50% 62%;will-change:transform}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform-origin:50% 62%;will-change:opacity,transform;backface-visibility:hidden;user-select:none;-webkit-user-drag:none}
+.stage.mask img{-webkit-mask-image:radial-gradient(circle,#000 60%,transparent 70%);mask-image:radial-gradient(circle,#000 60%,transparent 70%)}
+.bottom{position:absolute;bottom:3.5vh;left:5vw;right:5vw;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;flex-wrap:wrap;pointer-events:none}
+.bottom>*{pointer-events:auto}
+.kgs{display:flex;gap:8px}
+button.pill,.go{font:600 12px 'Montserrat',sans-serif;border:1.5px solid var(--text);border-radius:99px;padding:9px 16px;background:#fff8;color:var(--text);cursor:pointer;text-decoration:none;transition:background .25s,color .25s}
+button.pill[aria-pressed=true],.go{background:var(--text);color:#fff}
+#price{font:300 26px 'Oswald',sans-serif;margin-right:14px}
+#warn{position:absolute;left:50%;bottom:11vh;transform:translateX(-50%);z-index:7;max-width:90vw;text-align:center;font-size:12px;color:#8a1c1c;background:#fff;border-radius:10px;padding:8px 14px;display:none}
+@media(max-width:700px){
+  nav{grid-template-columns:1fr;gap:8px;text-align:center;padding:14px 5vw}
+  nav div,nav div:last-child{justify-content:center;gap:14px}
+  .logo{order:-1}
+  hgroup{top:15vh}
+  .steps{font-size:14px;gap:10px;left:3vw}
+  .rail{display:none}
+  .bottom{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="build">
+  <div class="view">
+    <nav>
+      <div id="flavours"></div>
+      <div class="logo" id="logo">SACHIN PLACE</div>
+      <div><a href="index.html">Home</a><a id="navOrder" href="birthday.html">Order</a></div>
+    </nav>
+    <hgroup><h1 id="title"></h1><p class="sub" id="sub"></p></hgroup>
+    <div class="steps" id="steps"></div>
+    <div class="rail" aria-hidden="true"><i id="bar"></i></div>
+    <div class="stage" id="stage"></div>
+    <p id="warn" role="alert"></p>
+    <div class="bottom">
+      <div class="kgs" id="kgs"></div>
+      <div><span id="price"></span><a class="go" id="goOrder" href="birthday.html">Order this cake</a></div>
+    </div>
+  </div>
+</section>
+
+<script src="order.js"></script>
+<script>
+/* photos are in the same folder as this file */
+const D='';
+
+/* transparent cut-out photos: placed so the cake lines up with the other steps
+   l = left %, t = top %, w = width % of the cake frame */
+const CUT={
+  'mango.png':{l:5.4,t:13.2,w:88.4},
+  'blueberry.png':{l:5.4,t:12.3,w:88.4}
+};
+
+const F=[
+ {n:'Strawberry',p:450,acc:'#c2185b',bg:'#e2e2e0',mask:true,
+  img:['strawberry-1.jpg','strawberry-2.jpg','strawberry-3.jpg','strawberry-4.jpg'],
+  t:["Let's bake a cake",'Adding strawberries','Frosting the cake','The final touch'],
+  s:['sponge layers with strawberry cream','fresh slices, one by one','soft cream and a strawberry drip','whole berries and cream rosettes']},
+ {n:'Mango',p:500,acc:'#c76a00',bg:'#e8e8e5',mask:true,
+  img:['mango-1.jpg','mango-2.jpg','mango-3.jpg','mango.png'],
+  t:["Let's bake a cake",'Adding mango','Frosting the cake','The final touch'],
+  s:['golden sponge with whipped cream','fresh mango cubes, one by one','soft cream and a mango drip','mango, cream rosettes and mint']},
+ {n:'Blueberry',p:550,acc:'#5b2d99',bg:'#e8e8e5',mask:true,
+  img:['blueberry-1.jpg','blueberry-2.jpg','blueberry-3.jpg','blueberry.png'],
+  t:["Let's bake a cake",'Adding blueberries','Frosting the cake','The final touch'],
+  s:['sponge with blueberry cream','fresh blueberry compote on the cream','soft cream and a blueberry drip','heaps of berries, cream and mint']},
+ {n:'Chocolate',p:600,acc:'#5a2e18',bg:'#e3e3de',mask:true,
+  img:['chocolate-1.jpg','chocolate-2.jpg','chocolate-3.jpg','chocolate-4.jpg'],
+  t:["Let's bake a cake",'Frosting the cake','Curls and truffles','The final touch'],
+  s:['dark chocolate sponge with ganache','silky chocolate frosting and a drip','curls, truffles and cream rosettes','the finished chocolate cake']}];
+
+const shop=typeof SHOP!=='undefined'?SHOP:{phone:'',deal:'',name:'Sachin Place'};
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const sm=x=>{x=clamp(x);return x*x*(3-2*x)};
+
+let f=clamp(parseInt(new URLSearchParams(location.search).get('f'))||0,0,F.length-1),kg=1;
+let tgt=0,cur=0,step=-1,PI=1,top0=0,range=1,last=performance.now();
+let imgs=[];
+$('logo').textContent=(shop.name||'Sachin Place').toUpperCase();
+
+function chip(box,text,on,cls){const b=document.createElement('button');b.textContent=text;if(cls)b.className=cls;b.onclick=on;$(box).append(b)}
+F.forEach((t,n)=>chip('flavours',t.n,()=>{f=n;step=-1;paint()}));
+[1,2,3,4].forEach(n=>chip('kgs',n+' kg',()=>{kg=n;paint()},'pill'));
+
+function paint(){
+  const t=F[f];
+  document.documentElement.style.setProperty('--acc',t.acc);
+  document.documentElement.style.setProperty('--page',t.bg);
+  $('warn').style.display='none';
+  if(imgs.length!==t.img.length){
+    $('stage').innerHTML=t.img.map(()=>'<img alt="">').join('');
+    imgs=[...$('stage').children];
+    $('steps').innerHTML=t.img.map((_,k)=>'<span>0'+(k+1)+'</span>').join('');
+  }
+  imgs.forEach((im,k)=>{
+    const name=t.img[k],c=CUT[name];
+    /* cut-out photos are resized and placed to match the other steps */
+    if(c){im.style.inset='auto';im.style.left=c.l+'%';im.style.top=c.t+'%';im.style.width=c.w+'%';im.style.height='auto';im.style.objectFit='contain'}
+    else{im.style.inset='0';im.style.left=im.style.top='';im.style.width=im.style.height='100%';im.style.objectFit='cover'}
+    im.onerror=()=>{const w=$('warn');w.textContent='Photo not found: '+name;w.style.display='block'};
+    im.src=D+name;im.alt=t.n+' cake, step '+(k+1)});
+  $('stage').classList.toggle('mask',t.mask);
+  PI=.8+.2*(kg-1)/3;
+  $('price').textContent='₹'+t.p*kg;
+  /* order buttons open the birthday details page with this flavour and weight */
+  const link='birthday.html?f='+f+'&kg='+kg;
+  $('goOrder').href=link;$('navOrder').href=link;
+  [...$('flavours').children].forEach((b,k)=>b.setAttribute('aria-current',k==f));
+  [...$('kgs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k+1==kg));
+}
+
+function words(i){
+  const t=F[f],h=$('title'),s=$('sub');
+  h.textContent=t.t[i];s.textContent=t.s[i];
+  [h,s].forEach(e=>e.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:800,easing:'cubic-bezier(.2,.7,.2,1)'}));
+  [...$('steps').children].forEach((e,k)=>{const d=Math.abs(k-i);
+    e.style.opacity=d==0?1:d==1?.45:.2;
+    e.style.transform='scale('+(d==0?1.45:1)+')';
+    e.style.color=d==0?'var(--text)':'var(--soft)'});
+}
+
+function measure(){
+  const b=$('build');
+  top0=b.getBoundingClientRect().top+scrollY;
+  range=Math.max(1,b.offsetHeight-innerHeight);
+  onScroll();
+}
+function onScroll(){tgt=clamp((scrollY-top0)/range)}
+
+function render(p){
+  const N=imgs.length,i=Math.min(N-1,Math.floor(p*N));
+  if(i!==step){step=i;words(i)}
+  imgs.forEach((im,k)=>{
+    const fr=k===0?1:sm((p-(k/N-.07))/.14);
+    const gone=k<N-1?sm((p-((k+1)/N+.07))/.06):0;
+    im.style.opacity=fr*(1-gone);
+    im.style.transform='scale('+(1+.045*(1-fr))+')';
+  });
+  const rise=(1-p)*2.5;
+  const grow=(.95+.05*sm(p*1.6))*PI;
+  $('stage').style.transform='translate3d(0,'+rise.toFixed(3)+'vh,0) scale('+grow.toFixed(4)+')';
+  $('bar').style.transform='scaleY('+p.toFixed(4)+')';
+}
+
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  cur=calm?tgt:cur+(tgt-cur)*(1-Math.exp(-dt*7));
+  if(Math.abs(tgt-cur)<.0003)cur=tgt;
+  render(cur);
+  requestAnimationFrame(tick);
+}
+
+F.forEach(t=>t.img.forEach(src=>{const i=new Image();i.src=D+src;i.decode&&i.decode().catch(()=>{})}));
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('resize',measure);
+addEventListener('load',measure);
+paint();measure();cur=tgt;requestAnimationFrame(tick);
+
+/* if no ?f= is given, start on the first flavour whose photos all exist */
+const ok=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(true);i.onerror=()=>r(false);i.src=D+src});
+if(!new URLSearchParams(location.search).has('f')){
+  (async()=>{
+    for(let n=0;n<F.length;n++){
+      if((await Promise.all(F[n].img.map(ok))).every(Boolean)){ if(n!==f){f=n;step=-1;paint()} break }
+    }
+  })();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sachin Place — cakes at the bus stand</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<style>
+  .info p.visit{font-size:13px;opacity:.85}
+  .arrow{font-size:20px;line-height:1}
+  .bottom label input{display:none}
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+
+  <div class="space" id="space" aria-hidden="true"></div>
+
+  <nav>
+    <span>GOPI</span>
+    <span>Bus Stand</span>
+  </nav>
+
+  <div class="big" aria-hidden="true">CAKE</div>
+
+  <div class="grid">
+    <div class="info">
+      <h1 id="name"></h1>
+      <p class="tag" id="tag"></p>
+      <p class="price" id="price"></p>
+      <p class="visit">Visit us at the bus stand</p>
+    </div>
+
+    <div class="stage">
+      <div class="cake">
+        <div class="topping" id="topping"></div>
+      </div>
+      <img class="photo" id="photo" alt="Cake photo">
+
+      <span class="fruit" style="left:8%;top:12%"></span>
+      <span class="fruit" style="right:6%;top:20%;animation-delay:-1.2s"></span>
+      <span class="fruit" style="left:14%;bottom:10%;animation-delay:-2.4s"></span>
+      <span class="fruit" style="right:12%;bottom:16%;animation-delay:-3.2s"></span>
+    </div>
+
+    <div class="side" id="dots"></div>
+  </div>
+
+  <div class="bottom">
+    <div>
+      <button class="arrow" id="prev" aria-label="Previous flavour">&#8249;</button>
+      <button class="arrow" id="next" aria-label="Next flavour">&#8250;</button>
+    </div>
+    <label>Add cake photo (PNG)
+      <input type="file" id="file" accept="image/*">
+    </label>
+  </div>
+
+</header>
+
+<script>
+/* twinkling stars */
+(function(){
+  const box=document.getElementById('space');
+  for(let k=0;k<45;k++){
+    const s=document.createElement('span');
+    s.className='star';
+    const size=2+Math.random()*4;
+    s.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+size+'px;height:'+size+'px;color:#fff;animation-delay:'+(-Math.random()*3)+'s';
+    box.append(s);
+  }
+})();
+
+/* cake follows the mouse slightly */
+(function(){
+  const st=document.querySelector('.stage');
+  document.getElementById('hero').addEventListener('mousemove',e=>{
+    st.style.setProperty('--mx',((e.clientX/innerWidth-.5)*24)+'px');
+    st.style.setProperty('--my',((e.clientY/innerHeight-.5)*16)+'px');
+  });
+})();
+</script>
+
+
+<!-- order matters: script.js first, then order.js, then navbar.js -->
+<script src="script.js"></script>
+<script src="order.js"></script>
+<script src="navbar.js"></script>
+</body>
+</html>
+</body>
+
+</html>

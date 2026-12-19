@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birthday details | Sachin Place</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--text:#55555e}
+body{font-family:'Montserrat',system-ui,sans-serif;color:var(--text);background:#fff}
+.page{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.pic{position:sticky;top:0;height:100vh;transition:background .5s}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic img.cut{object-fit:contain}
+.back{position:absolute;top:18px;left:18px;background:#fffd;border-radius:99px;padding:8px 16px;font:600 12px 'Montserrat',sans-serif;color:var(--text);text-decoration:none}
+.form{padding:60px 6vw;display:grid;gap:14px;align-content:center}
+h1{font:300 40px 'Oswald',sans-serif}
+.step{font-size:12px;opacity:.6}
+label{display:grid;gap:4px;font-weight:600;font-size:13px}
+input{font:inherit;font-weight:400;padding:12px;border-radius:12px;border:1.5px solid var(--text);background:#fff;color:#222;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:600 13px 'Montserrat',sans-serif;border:0;border-radius:99px;padding:14px;cursor:pointer;background:var(--text);color:#fff}
+#msg{text-align:center;font-size:13px;color:#8a1c1c}
+@media(max-width:800px){.page{grid-template-columns:1fr}.pic{position:relative;height:40vh}}
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- LEFT: cake image -->
+  <div class="pic" id="pic">
+    <a class="back" id="back" href="blank.html">← Back</a>
+    <img id="prevImg" alt="Your cake">
+  </div>
+
+  <!-- RIGHT: birthday details -->
+  <div class="form">
+    <p class="step">Step 1 of 2</p>
+    <h1>Birthday details 🎂</h1>
+    <label>Birthday person name <input id="bname"></label>
+    <div class="two">
+      <label>Date of birth <input id="dob" type="date"></label>
+      <label>Age <input id="age" type="number" min="0" max="120"></label>
+    </div>
+    <label>Message on the cake <input id="text" maxlength="22" placeholder="Happy Birthday"></label>
+    <button id="next">Next: Order</button>
+    <p id="msg" role="status"></p>
+  </div>
+</div>
+
+<script>
+const F=[
+ {bg:'#e2e2e0',last:'strawberry-4.jpg'},
+ {bg:'#e8e8e5',last:'mango.png'},
+ {bg:'#e8e8e5',last:'blueberry.png'},
+ {bg:'#e3e3de',last:'chocolate-4.jpg'}];
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const f=Math.min(F.length-1,Math.max(0,parseInt(q.get('f'))||0));
+const kg=Math.min(4,Math.max(1,parseInt(q.get('kg'))||1));
+
+/* cake image */
+$('pic').style.background=F[f].bg;
+$('prevImg').src=F[f].last;
+if(F[f].last.endsWith('.png'))$('prevImg').className='cut';
+$('back').href='blank.html?f='+f;
+
+/* fill the form again if the customer comes back from the order page */
+['bname','dob','age','text'].forEach(k=>{if(q.get(k))$(k).value=q.get(k)});
+
+/* age is filled from the date of birth */
+const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+$('dob').max=d.toISOString().slice(0,10);
+$('dob').onchange=()=>{
+  const b=new Date($('dob').value),n=new Date();
+  if(isNaN(b))return;
+  let a=n.getFullYear()-b.getFullYear();
+  if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;
+  $('age').value=a;
+};
+
+/* when everything is filled, open the order page */
+$('next').onclick=()=>{
+  if(!$('bname').value.trim()||!$('dob').value||!$('age').value){
+    $('msg').textContent='Enter birthday name and date of birth.';return}
+  const p=new URLSearchParams({f,kg,
+    bname:$('bname').value.trim(),dob:$('dob').value,age:$('age').value,text:$('text').value});
+  location.href='order.html?'+p.toString();
+};
+</script>
+</body>
+</html>

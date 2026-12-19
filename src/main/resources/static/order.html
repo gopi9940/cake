@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order your cake | Sachin Place</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--text:#55555e}
+body{font-family:'Montserrat',system-ui,sans-serif;color:var(--text);background:#fff}
+.page{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.form{padding:40px 6vw 60px;display:grid;gap:12px;align-content:start}
+.pic{position:sticky;top:0;height:100vh;transition:background .5s}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic img.cut{object-fit:contain}
+.back{font-size:12px;color:var(--text);text-decoration:none;font-weight:600}
+.step{font-size:12px;opacity:.6}
+h1{font:300 40px 'Oswald',sans-serif}
+h2{font:300 22px 'Oswald',sans-serif;margin-top:10px;border-bottom:1px solid #0002;padding-bottom:4px}
+.bd{background:#f4f4f2;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.7}
+label{display:grid;gap:4px;font-weight:600;font-size:13px}
+input,select,textarea{font:inherit;font-weight:400;padding:12px;border-radius:12px;border:1.5px solid var(--text);background:#fff;color:#222;width:100%}
+.add{display:flex;justify-content:space-between;align-items:center;font-size:14px;background:#f4f4f2;padding:8px 12px;border-radius:12px}
+.add b{margin:0 10px}
+.add button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--text);background:#fff;cursor:pointer;font-weight:600}
+#sum,#sum2{background:#f4f4f2;border-radius:14px;padding:14px;font-size:14px;line-height:1.8}
+#sum div,#sum2 div{display:flex;justify-content:space-between}
+.tot{font-weight:600;border-top:1px dashed var(--text);margin-top:6px;padding-top:6px}
+button.go,button.pill{font:600 13px 'Montserrat',sans-serif;border:1.5px solid var(--text);border-radius:99px;padding:14px;cursor:pointer}
+button.go{background:var(--text);color:#fff}
+button.pill{background:#fff;color:var(--text)}
+#msg{text-align:center;font-size:13px;color:#8a1c1c}
+
+/* birthday pop-up */
+#done{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:50;overflow:hidden}
+#done.on{display:grid}
+#done .card{position:relative;z-index:2;background:#fff;border-radius:24px;padding:30px 26px;max-width:420px;width:90%;display:grid;gap:12px;text-align:center;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+#done h3{font:300 30px 'Oswald',sans-serif}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.deco{position:absolute;top:0;bottom:0;width:22vw;font-size:44px;pointer-events:none}
+.deco.l{left:2vw}.deco.r{right:2vw}
+.deco span{position:absolute;bottom:-60px;animation:rise 5s linear infinite}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg)}}
+@media(max-width:800px){.page{grid-template-columns:1fr}.pic{position:relative;height:40vh;order:-1}.deco{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- LEFT: customer details + order -->
+  <div class="form">
+    <a class="back" id="back" href="birthday.html">← Back</a>
+    <p class="step">Step 2 of 2</p>
+    <h1>Order your cake</h1>
+
+    <div class="bd" id="bd"></div>
+
+    <h2>Cake</h2>
+    <label>Weight
+      <select id="pickKg"></select>
+    </label>
+
+    <h2>Customer details</h2>
+    <label>Your name <input id="who" autocomplete="name"></label>
+    <label>Phone number <input id="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel"></label>
+    <label>Location / address <textarea id="loc" rows="2"></textarea></label>
+    <label>Pickup date <input id="date" type="date"></label>
+
+    <h2>Add food items</h2>
+    <div id="addons" style="display:grid;gap:8px"></div>
+
+    <div id="sum"></div>
+    <button class="go" id="send">Complete order</button>
+    <p id="msg" role="status"></p>
+  </div>
+
+  <!-- RIGHT: cake image -->
+  <div class="pic" id="pic"><img id="prevImg" alt="Your cake"></div>
+
+</div>
+
+<!-- birthday pop-up -->
+<div id="done">
+  <div class="deco l"></div><div class="deco r"></div>
+  <div class="card">
+    <div style="font-size:42px">🎂🎉</div>
+    <h3>Order complete, <span id="doneName"></span>!</h3>
+    <div id="sum2"></div>
+    <p style="font-size:13px">Send your order to the shop now.</p>
+    <button class="go" id="wa">Send on WhatsApp</button>
+    <button class="go" id="mail">Send by Gmail</button>
+    <button class="pill" id="close">Close</button>
+  </div>
+</div>
+
+<script src="order.js"></script>
+<script>
+const F=[
+ {n:'Strawberry',p:450,bg:'#e2e2e0',last:'strawberry-4.jpg'},
+ {n:'Mango',p:500,bg:'#e8e8e5',last:'mango.png'},
+ {n:'Blueberry',p:550,bg:'#e8e8e5',last:'blueberry.png'},
+ {n:'Chocolate',p:600,bg:'#e3e3de',last:'chocolate-4.jpg'}];
+
+const $=id=>document.getElementById(id);
+const shop=typeof SHOP!=='undefined'?SHOP:{phone:'',email:''};
+const q=new URLSearchParams(location.search);
+const f=Math.min(F.length-1,Math.max(0,parseInt(q.get('f'))||0));
+let kg=Math.min(4,Math.max(1,parseInt(q.get('kg'))||1));
+const qty={};
+
+/* birthday details come from the birthday page */
+const B={name:q.get('bname')||'-',dob:q.get('dob')||'-',age:q.get('age')||'-',text:q.get('text')||'none'};
+$('bd').innerHTML='🎂 <b></b><br>Date of birth: <span></span> · Age: <span></span><br>Message on cake: <span></span>';
+$('bd').querySelector('b').textContent=B.name;
+const sp=$('bd').querySelectorAll('span');
+sp[0].textContent=B.dob;sp[1].textContent=B.age;sp[2].textContent=B.text;
+$('back').href='birthday.html?'+q.toString();
+
+/* weight dropdown */
+[1,2,3,4].forEach(n=>$('pickKg').add(new Option(n+' kg',n)));
+$('pickKg').onchange=e=>{kg=+e.target.value;paint()};
+
+/* food add-on rows */
+ADDONS.forEach((a,k)=>{
+  qty[k]=0;
+  const r=document.createElement('div');r.className='add';
+  r.innerHTML='<span>'+a.n+' · ₹'+a.p+'</span><span><button type="button">−</button><b>0</b><button type="button">+</button></span>';
+  const [m,p]=r.querySelectorAll('button'),b=r.querySelector('b');
+  m.onclick=()=>{qty[k]=Math.max(0,qty[k]-1);b.textContent=qty[k];paint()};
+  p.onclick=()=>{qty[k]++;b.textContent=qty[k];paint()};
+  $('addons').append(r);
+});
+
+function lines(){
+  const L=[[F[f].n+' cake, '+kg+' kg','₹'+F[f].p*kg]];
+  ADDONS.forEach((a,k)=>qty[k]&&L.push([a.n+' × '+qty[k],'₹'+a.p*qty[k]]));
+  return L;
+}
+function total(){return F[f].p*kg+ADDONS.reduce((s,a,k)=>s+a.p*qty[k],0)}
+
+function paint(){
+  const t=F[f];
+  $('pickKg').value=kg;
+  $('pic').style.background=t.bg;
+  $('prevImg').src=t.last;
+  $('prevImg').className=t.last.endsWith('.png')?'cut':'';
+  $('sum').innerHTML=lines().map(l=>'<div><span>'+l[0]+'</span><span>'+l[1]+'</span></div>').join('')
+    +'<div class="tot"><span>Total</span><span>₹'+total()+'</span></div>';
+}
+
+const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+$('date').min=d.toISOString().slice(0,10);
+
+function orderText(){
+  return 'Hello, I want to order a birthday cake:\n'+lines().map(l=>'• '+l[0]+' - '+l[1]).join('\n')
+   +'\nTotal: ₹'+total()
+   +'\n\nBirthday person: '+B.name
+   +'\nDate of birth: '+B.dob
+   +'\nAge: '+B.age
+   +'\nMessage on cake: '+B.text
+   +'\n\nCustomer: '+$('who').value.trim()
+   +'\nPhone: '+$('phone').value
+   +'\nLocation: '+$('loc').value.trim()
+   +'\nPickup date: '+$('date').value;
+}
+
+/* balloons on both sides of the pop-up */
+['l','r'].forEach(s=>{
+  const box=document.querySelector('.deco.'+s),e=['🎈','🎉','🎂','🎁'];
+  for(let k=0;k<8;k++){
+    const sp=document.createElement('span');
+    sp.textContent=e[k%4];
+    sp.style.left=Math.random()*80+'%';
+    sp.style.animationDelay=(-Math.random()*5)+'s';
+    box.append(sp);
+  }
+});
+
+$('send').onclick=()=>{
+  const who=$('who').value.trim();
+  if(!who||!/^\d{10}$/.test($('phone').value)||!$('loc').value.trim()||!$('date').value){
+    $('msg').textContent='Enter your name, 10-digit phone, location and pickup date.';return}
+  $('msg').textContent='';
+
+  /* ===== SAVE THE ORDER IN MYSQL (Spring Boot) ===== */
+  fetch('/api/orders', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      flavour: F[f].n,
+      kg: kg,
+      birthdayName: B.name,
+      dob: B.dob,
+      age: +B.age || 0,
+      messageOnCake: B.text,
+      customerName: who,
+      phone: $('phone').value,
+      location: $('loc').value.trim(),
+      pickupDate: $('date').value,
+      addons: ADDONS.map((a,k)=>qty[k]?a.n+' x'+qty[k]:'').filter(Boolean).join(', '),
+      total: total()
+    })
+  }).catch(console.error);
+  /* ================================================= */
+
+  $('doneName').textContent=who;
+  $('sum2').innerHTML=$('sum').innerHTML;
+  $('mail').style.display=shop.email?'':'none';
+  $('done').classList.add('on');
+};
+$('wa').onclick=()=>{
+  if(!/^\d{12}$/.test(shop.phone)){alert('Add the shop phone number in order.js');return}
+  window.open('https://wa.me/'+shop.phone+'?text='+encodeURIComponent(orderText()),'_blank');
+};
+$('mail').onclick=()=>{
+  location.href='mailto:'+shop.email+'?subject='+encodeURIComponent('New birthday cake order')+'&body='+encodeURIComponent(orderText());
+};
+$('close').onclick=()=>$('done').classList.remove('on');
+
+paint();
+</script>
+</body>
+</html>
